@@ -1,0 +1,33 @@
+name: Build Fieldwork 2030
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK components
+        run: |
+          if [[ ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" || ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+      - name: Package and verify
+        env:
+          KEYSTORE_BASE64: ${{ secrets.FIELDWORK_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.FIELDWORK_STORE_PASS }}
+        run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fieldwork-2030
+          path: out/Fieldwork-2030.apk
+          if-no-files-found: error

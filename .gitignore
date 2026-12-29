@@ -1,10 +1,7 @@
+build/
 out/
+*.apk
+*.p12
 *.jks
 *.keystore
-*.p12
-*.apk
-*.idsig
-*.pem
-*.key
 .env
-__pycache__/
